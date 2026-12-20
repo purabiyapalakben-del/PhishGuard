@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Scan Result | PhishGuard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .result-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-card::before {
+            content: "";
+            position: absolute;
+            width: 220px;
+            height: 220px;
+            top: -110px;
+            right: -90px;
+            border-radius: 50%;
+            background: rgba(54,229,245,.08);
+            pointer-events: none;
+        }
+
+        .report-label {
+            display: inline-block;
+            padding: 8px 16px;
+            margin-bottom: 15px;
+            border-radius: 30px;
+            color: #36e5f5;
+            background: rgba(54,229,245,.1);
+            border: 1px solid rgba(54,229,245,.3);
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        .url-box {
+            overflow-wrap: anywhere;
+        }
+
+        .score-box {
+            padding: 25px;
+            margin: 25px 0;
+            border-radius: 16px;
+            background: rgba(54,229,245,.06);
+            border: 1px solid rgba(54,229,245,.2);
+            box-shadow: 0 10px 25px rgba(0,0,0,.2);
+        }
+
+        .score {
+            font-size: 42px;
+            font-weight: 800;
+            color: #36e5f5;
+            text-shadow: 0 0 15px rgba(54,229,245,.3);
+        }
+
+        .score-meter {
+            height: 12px;
+            margin-top: 18px;
+            overflow: hidden;
+            border-radius: 20px;
+            background: rgba(255,255,255,.12);
+        }
+
+        .score-fill {
+            height: 100%;
+            width: {{ result.score }}%;
+            max-width: 100%;
+            border-radius: 20px;
+            background: {% if result.score >= 40 %}linear-gradient(90deg,#ff8a65,#ff3d57){% else %}linear-gradient(90deg,#00c897,#36e5f5){% endif %};
+            box-shadow: 0 0 15px rgba(54,229,245,.3);
+        }
+
+        .analysis-item {
+            padding: 12px 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            background: rgba(255,255,255,.05);
+            border-left: 3px solid #36e5f5;
+            overflow-wrap: anywhere;
+        }
+
+        .result-icon {
+            font-size: 42px;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .result-status {
+            padding: 22px;
+            border-radius: 15px;
+            margin: 22px 0;
+        }
+
+        .result-status.danger {
+            border: 1px solid rgba(255,80,100,.4);
+            box-shadow: 0 0 20px rgba(255,60,80,.08);
+        }
+
+        .result-status.safe {
+            border: 1px solid rgba(0,220,160,.35);
+            box-shadow: 0 0 20px rgba(0,220,160,.08);
+        }
+
+        .disclaimer {
+            font-size: 13px;
+            line-height: 1.7;
+            color: #a9bdd3;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">🛡 PhishGuard</div>
+
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/about">About</a>
+    </div>
+</nav>
+
+<section class="result-section">
+
+    <div class="result-card">
+
+        <div class="report-label">🛡 SECURITY SCAN REPORT</div>
+
+        <h1>Website Scan Report</h1>
+
+        <p class="subtitle">
+            Your URL security analysis is complete.
+        </p>
+
+        <div class="url-box">
+            <strong>🔗 Scanned Website URL</strong>
+            <p>{{ result.url }}</p>
+        </div>
+
+        <div class="result-status
+        {% if result.score >= 40 %}danger{% else %}safe{% endif %}">
+
+            {% if result.score >= 40 %}
+
+                <span class="result-icon">⚠️</span>
+                <h2>{{ result.result }}</h2>
+                <p>Warning: Suspicious URL patterns detected.</p>
+
+            {% else %}
+
+                <span class="result-icon">🛡️</span>
+                <h2>{{ result.result }}</h2>
+                <p>No major suspicious patterns detected.</p>
+
+            {% endif %}
+
+        </div>
+
+        <div class="score-box">
+
+            <h3>📊 URL Risk Score</h3>
+
+            <div class="score">
+                {{ result.score }} / 100
+            </div>
+
+            <div class="score-meter">
+                <div class="score-fill"></div>
+            </div>
+
+            <p>{{ result.risk }}</p>
+
+        </div>
+
+        <div class="reasons">
+
+            <h3>🔍 Security Analysis</h3>
+
+            {% if result.reasons %}
+
+                {% for reason in result.reasons %}
+                    <div class="analysis-item">
+                        ⚠️ {{ reason }}
+                    </div>
+                {% endfor %}
+
+            {% else %}
+
+                <div class="analysis-item">
+                    ✓ No suspicious URL patterns found.
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        <p class="disclaimer">
+            <strong>Disclaimer:</strong>
+            This result is based on rule-based checks and a
+            demonstration Machine Learning model. It does not
+            guarantee that a website is safe or malicious.
+            Always verify website URLs before sharing personal information.
+        </p>
+
+        <a href="/" class="back-btn">
+            ← Scan Another Website
+        </a>
+
+    </div>
+
+</section>
+
+<footer>
+    <p>© 2026 PhishGuard | Website Security Scanner</p>
+</footer>
+
+</body>
+</html>

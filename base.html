@@ -1,0 +1,331 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}PhishGuard{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #071a35;
+            color: white;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 255px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 20px 14px;
+            overflow-y: auto;
+            background: linear-gradient(180deg, #102b50, #06152d);
+            border-right: 1px solid rgba(54,229,245,.5);
+            box-shadow: 8px 0 30px rgba(0,0,0,.4);
+            z-index: 1000;
+        }
+
+        .sidebar-logo {
+            text-align: center;
+            padding: 15px 5px 25px;
+            border-bottom: 1px solid rgba(54,229,245,.3);
+        }
+
+        .sidebar-logo h2 {
+            margin: 8px 0;
+            font-size: 26px;
+            color: white;
+            text-shadow: 0 0 15px #36e5f5;
+        }
+
+        .sidebar-logo p {
+            color: #9dbbd8;
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            margin-top: 25px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 14px;
+            border-radius: 11px;
+            text-decoration: none;
+            color: #dcecff;
+            font-size: 14px;
+            font-weight: 600;
+            border: 1px solid transparent;
+            transition: .3s ease;
+        }
+
+        .sidebar-menu a:hover {
+            color: white;
+            background: linear-gradient(135deg,#087da8,#102b50);
+            border-color: #36e5f5;
+            transform: translateX(4px);
+            box-shadow: 0 5px 18px rgba(54,229,245,.2);
+        }
+
+        .menu-icon {
+            font-size: 19px;
+            width: 25px;
+            text-align: center;
+        }
+
+        .sidebar-user {
+            margin-top: 25px;
+            padding: 15px 10px;
+            border: 1px solid #087da8;
+            border-radius: 13px;
+            background: rgba(54,229,245,.08);
+            text-align: center;
+        }
+
+        .sidebar-user strong {
+            color: #36e5f5;
+        }
+
+        .sidebar-user p {
+            margin: 7px 0 0;
+            font-size: 13px;
+            color: #c5d9ed;
+            overflow-wrap: anywhere;
+        }
+
+        /* MAIN CONTENT */
+
+        .main-content {
+            margin-left: 255px;
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 85% 10%, #075779 0%, transparent 35%),
+                linear-gradient(135deg,#071a35,#0b3154);
+        }
+
+        .top-header {
+            min-height: 75px;
+            padding: 18px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            background: rgba(10,35,65,.8);
+            border-bottom: 1px solid rgba(54,229,245,.3);
+        }
+
+        .top-header h2 {
+            margin: 0;
+            color: #36e5f5;
+            font-size: 21px;
+        }
+
+        .welcome-text {
+            color: #dcecff;
+            font-size: 14px;
+        }
+
+        .page-content {
+            padding: 30px;
+            min-height: calc(100vh - 75px);
+        }
+
+        /* FLASH MESSAGES */
+
+        .flash-message {
+            padding: 13px 18px;
+            margin-bottom: 18px;
+            border-radius: 10px;
+            background: rgba(54,229,245,.12);
+            border: 1px solid #36e5f5;
+            color: white;
+        }
+
+        /* MOBILE */
+
+        @media(max-width:850px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 12px;
+            }
+
+            .sidebar-logo {
+                padding: 8px;
+            }
+
+            .sidebar-menu {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+                margin-top: 15px;
+            }
+
+            .sidebar-menu a {
+                padding: 10px;
+                font-size: 12px;
+            }
+
+            .sidebar-user {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .page-content {
+                padding: 18px;
+            }
+
+            .top-header {
+                padding: 15px;
+            }
+        }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="sidebar-logo">
+        <div style="font-size:40px;">🛡️</div>
+        <h2>PhishGuard</h2>
+        <p>Stay Safe Online</p>
+    </div>
+
+    <nav class="sidebar-menu">
+
+        <a href="{{ url_for('home') }}">
+            <span class="menu-icon">🏠</span>
+            Home
+        </a>
+
+        <a href="{{ url_for('scanner_page') }}">
+            <span class="menu-icon">🔍</span>
+            Scanner
+        </a>
+
+        {% if session.get('user_id') %}
+
+            <a href="{{ url_for('qr_scanner') }}">
+                <span class="menu-icon">📷</span>
+                QR Scanner
+            </a>
+
+            <a href="{{ url_for('bulk_scanner') }}">
+                <span class="menu-icon">⚡</span>
+                Bulk Scanner
+            </a>
+
+            <a href="{{ url_for('domain_checker') }}">
+                <span class="menu-icon">🌐</span>
+                Domain Checker
+            </a>
+
+            <a href="{{ url_for('dashboard') }}">
+                <span class="menu-icon">📊</span>
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('profile') }}">
+                <span class="menu-icon">👤</span>
+                Profile
+            </a>
+
+            <a href="{{ url_for('logout') }}">
+                <span class="menu-icon">🚪</span>
+                Logout
+            </a>
+
+        {% else %}
+
+            <a href="{{ url_for('login') }}">
+                <span class="menu-icon">🔑</span>
+                Login
+            </a>
+
+            <a href="{{ url_for('register') }}">
+                <span class="menu-icon">📝</span>
+                Register
+            </a>
+
+        {% endif %}
+
+        <a href="{{ url_for('about') }}">
+            <span class="menu-icon">ℹ️</span>
+            About
+        </a>
+
+    </nav>
+
+    {% if session.get('user_id') %}
+    <div class="sidebar-user">
+        <strong>Welcome!</strong>
+        <p>{{ session.get('username', 'User') }}</p>
+        <p>Cyber Security User</p>
+    </div>
+    {% endif %}
+
+</aside>
+
+<div class="main-content">
+
+    <header class="top-header">
+
+        <h2>
+            {% block page_heading %}Website Security Scanner{% endblock %}
+        </h2>
+
+        <div class="welcome-text">
+            {% if session.get('user_id') %}
+                Welcome, {{ session.get('username', 'User') }} 👋
+            {% else %}
+                Stay Safe Online 🛡️
+            {% endif %}
+        </div>
+
+    </header>
+
+    <main class="page-content">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+
+    </main>
+
+</div>
+
+</body>
+</html>

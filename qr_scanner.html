@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>QR Scanner | PhishGuard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="https://unpkg.com/html5-qrcode"></script>
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #071a35, #064c70, #087b9b);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .qr-main {
+            min-height: 85vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 45px 20px;
+            perspective: 1200px;
+        }
+
+        .qr-container {
+            width: 100%;
+            max-width: 850px;
+            padding: 45px 35px;
+            text-align: center;
+            border-radius: 25px;
+            background: linear-gradient(
+                145deg,
+                rgba(255,255,255,0.16),
+                rgba(255,255,255,0.05)
+            );
+            border: 1px solid rgba(54,229,245,0.5);
+            box-shadow:
+                0 25px 60px rgba(0,0,0,0.4),
+                inset 0 1px 2px rgba(255,255,255,0.3),
+                0 0 30px rgba(54,229,245,0.12);
+            backdrop-filter: blur(18px);
+            transform: rotateX(2deg);
+            transition: 0.4s ease;
+        }
+
+        .qr-container:hover {
+            transform: rotateX(0deg) translateY(-7px);
+            box-shadow:
+                0 35px 70px rgba(0,0,0,0.5),
+                0 0 35px rgba(54,229,245,0.25);
+        }
+
+        .qr-container h1 {
+            font-size: 38px;
+            color: #36e5f5;
+            margin-bottom: 12px;
+            text-shadow: 0 0 18px rgba(54,229,245,0.5);
+        }
+
+        .qr-container p {
+            color: #d8efff;
+            font-size: 17px;
+            margin-bottom: 25px;
+        }
+
+        #reader {
+            max-width: 470px;
+            width: 100%;
+            margin: 25px auto;
+            padding: 12px;
+            border-radius: 18px;
+            background: white;
+            color: #102b50;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+
+        #reader button {
+            background: linear-gradient(135deg, #087da8, #19c7df) !important;
+            color: white !important;
+            border: none !important;
+            border-radius: 8px !important;
+            padding: 10px 16px !important;
+            cursor: pointer;
+        }
+
+        #reader a {
+            color: #087da8 !important;
+        }
+
+        #qr-result {
+            margin: 20px auto;
+            padding: 15px;
+            max-width: 600px;
+            border-radius: 12px;
+            overflow-wrap: anywhere;
+            color: #36e5f5;
+            background: rgba(0,0,0,0.2);
+        }
+
+        .qr-note {
+            color: #d8efff;
+            font-size: 14px;
+        }
+
+        @media(max-width:600px) {
+            .qr-container {
+                padding: 25px 15px;
+            }
+
+            .qr-container h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">🛡 PhishGuard</div>
+
+    <div class="nav-links">
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</nav>
+
+<main class="qr-main">
+
+    <div class="qr-container">
+
+        <h1>📷 QR Code Scanner</h1>
+
+        <p>
+            Scan or upload any QR Code to analyze its website URL.
+        </p>
+
+        <div id="reader"></div>
+
+        <div id="qr-result">
+            Ready to scan your QR Code...
+        </div>
+
+        <div class="qr-note">
+            🛡 PhishGuard Security Analysis
+        </div>
+
+    </div>
+
+</main>
+
+<script>
+    function onScanSuccess(decodedText) {
+
+        document.getElementById("qr-result").innerText =
+            "QR URL Found: " + decodedText;
+
+        if (/^https?:\/\//i.test(decodedText)) {
+
+            const form = document.createElement("form");
+            form.method = "POST";
+            form.action = "{{ url_for('scan') }}";
+
+            const input = document.createElement("input");
+            input.type = "hidden";
+            input.name = "url";
+            input.value = decodedText;
+
+            form.appendChild(input);
+            document.body.appendChild(form);
+            form.submit();
+
+        } else {
+
+            document.getElementById("qr-result").innerText =
+                "This QR Code does not contain a website URL.";
+        }
+    }
+
+    const scanner = new Html5QrcodeScanner("reader", {
+        fps: 10,
+        qrbox: { width: 250, height: 250 }
+    });
+
+    scanner.render(onScanSuccess);
+</script>
+
+</body>
+</html>

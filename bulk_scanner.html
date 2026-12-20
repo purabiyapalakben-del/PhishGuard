@@ -1,0 +1,260 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Bulk Scanner | PhishGuard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 20% 20%, #087da8 0%, transparent 35%),
+                radial-gradient(circle at 80% 80%, #06365c 0%, transparent 40%),
+                linear-gradient(135deg, #06172d, #0b3458, #06172d);
+            color: white;
+        }
+
+        .bulk-hero {
+            min-height: 85vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 50px 20px;
+        }
+
+        .bulk-container {
+            width: 100%;
+            max-width: 850px;
+            padding: 40px;
+            text-align: center;
+            border-radius: 25px;
+            background: rgba(255,255,255,0.09);
+            border: 1px solid rgba(54,229,245,0.4);
+            backdrop-filter: blur(18px);
+            box-shadow:
+                0 25px 60px rgba(0,0,0,0.45),
+                inset 0 1px 2px rgba(255,255,255,0.2),
+                0 0 30px rgba(54,229,245,0.12);
+            transform: perspective(1000px) rotateX(1deg);
+        }
+
+        .bulk-tag {
+            display: inline-block;
+            padding: 9px 20px;
+            border-radius: 30px;
+            color: #36e5f5;
+            background: rgba(54,229,245,0.12);
+            border: 1px solid rgba(54,229,245,0.4);
+            letter-spacing: 3px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .bulk-container h1 {
+            font-size: 38px;
+            margin: 25px 0 12px;
+            color: white;
+            text-shadow: 0 0 20px rgba(54,229,245,0.35);
+        }
+
+        .bulk-container h1 span {
+            color: #36e5f5;
+        }
+
+        .bulk-description {
+            color: #d2e9f5;
+            font-size: 16px;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .bulk-container textarea {
+            width: 100%;
+            min-height: 240px;
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid rgba(54,229,245,0.4);
+            background: rgba(4,22,43,0.8);
+            color: white;
+            font-size: 16px;
+            resize: vertical;
+            outline: none;
+            box-shadow:
+                inset 0 5px 15px rgba(0,0,0,0.4),
+                0 0 15px rgba(54,229,245,0.08);
+            transition: 0.3s;
+        }
+
+        .bulk-container textarea::placeholder {
+            color: #9ab8ce;
+        }
+
+        .bulk-container textarea:focus {
+            border-color: #36e5f5;
+            box-shadow: 0 0 22px rgba(54,229,245,0.3);
+        }
+
+        .bulk-scan-btn {
+            margin-top: 25px;
+            padding: 16px 40px;
+            border: 1px solid #36e5f5;
+            border-radius: 12px;
+            background: linear-gradient(135deg,#087da8,#102b50);
+            color: white;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            transition: 0.3s ease;
+        }
+
+        .bulk-scan-btn:hover {
+            transform: translateY(-6px) scale(1.03);
+            box-shadow: 0 15px 35px rgba(54,229,245,0.35);
+        }
+
+        .bulk-info {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .info-card {
+            padding: 15px 20px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(54,229,245,0.2);
+            color: #e5faff;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        .flash-message {
+            margin: 15px 0;
+            color: #ffb8b8;
+            font-weight: bold;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 25px;
+            color: #36e5f5;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-link:hover {
+            text-shadow: 0 0 12px #36e5f5;
+        }
+
+        @media(max-width:600px) {
+            .bulk-container {
+                padding: 25px 18px;
+            }
+
+            .bulk-container h1 {
+                font-size: 28px;
+            }
+
+            .bulk-scan-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">🛡 PhishGuard</div>
+
+    <div class="nav-links">
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('qr_scanner') }}">QR Scanner</a>
+        <a href="{{ url_for('bulk_scanner') }}">Bulk Scanner</a>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('profile') }}">Profile</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</nav>
+
+<section class="bulk-hero">
+
+    <div class="bulk-container">
+
+        <span class="bulk-tag">
+            ADVANCED SECURITY FEATURE
+        </span>
+
+        <h1>
+            ⚡ Bulk <span>URL Scanner</span>
+        </h1>
+
+        <p class="bulk-description">
+            Scan multiple website URLs simultaneously.
+            Identify suspicious links and analyze their security risk.
+        </p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <textarea
+                name="urls"
+                placeholder="Enter one URL per line...
+
+https://google.com
+https://example.com
+http://paypa1-verify.invalid/login"
+                required
+            ></textarea>
+
+            <button type="submit" class="bulk-scan-btn">
+                🔍 Scan All URLs →
+            </button>
+
+        </form>
+
+        <div class="bulk-info">
+
+            <div class="info-card">
+                🔢 Maximum 20 URLs
+            </div>
+
+            <div class="info-card">
+                🛡 Risk Detection
+            </div>
+
+            <div class="info-card">
+                ⚡ Fast Analysis
+            </div>
+
+        </div>
+
+        <a class="back-link" href="{{ url_for('home') }}">
+            ← Back to Home
+        </a>
+
+    </div>
+
+</section>
+
+</body>
+</html>

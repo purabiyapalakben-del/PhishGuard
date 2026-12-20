@@ -1,0 +1,115 @@
+
+{% extends "base.html" %}
+
+{% block title %}URL Scanner | PhishGuard{% endblock %}
+{% block page_heading %}Website URL Scanner{% endblock %}
+
+{% block content %}
+
+<style>
+.scanner-page {
+    max-width: 900px;
+    margin: 70px auto;
+    text-align: center;
+}
+
+.scanner-page h1 {
+    color: #36e5f5;
+    font-size: 38px;
+}
+
+.scanner-page p {
+    color: #c5d9ed;
+    line-height: 1.7;
+}
+
+.scanner-card {
+    margin-top: 35px;
+    padding: 35px;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(54,229,245,.5);
+    border-radius: 20px;
+    box-shadow: 0 15px 40px rgba(0,0,0,.3);
+}
+
+.scanner-form {
+    display: flex;
+    gap: 12px;
+}
+
+.scanner-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid #36e5f5;
+    border-radius: 12px;
+    font-size: 16px;
+    outline: none;
+}
+
+.scanner-form button {
+    padding: 16px 25px;
+    border: 1px solid #36e5f5;
+    border-radius: 12px;
+    background: linear-gradient(135deg,#087da8,#102b50);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.scanner-form button:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(54,229,245,.3);
+}
+
+.scanner-note {
+    margin-top: 22px;
+    color: #a9c5df;
+    font-size: 13px;
+}
+
+@media(max-width:600px) {
+    .scanner-form { flex-direction: column; }
+    .scanner-form button { width: 100%; }
+    .scanner-card { padding: 20px; }
+}
+</style>
+
+<section class="scanner-page">
+
+    <h1>🔍 Website URL Scanner</h1>
+
+    <p>
+        Enter a website URL to analyze suspicious patterns
+        and check for potential phishing threats.
+    </p>
+
+    <div class="scanner-card">
+
+        <form action="{{ url_for('scan') }}"
+              method="POST"
+              class="scanner-form">
+
+            <input
+                type="text"
+                name="url"
+                placeholder="https://example.com"
+                required
+            >
+
+            <button type="submit">
+                🔍 Scan Website
+            </button>
+
+        </form>
+
+        <div class="scanner-note">
+            🛡️ PhishGuard URL Security Analysis
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

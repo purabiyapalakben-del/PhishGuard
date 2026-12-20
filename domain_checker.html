@@ -1,0 +1,278 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Domain Security Checker | PhishGuard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 30px 18px;
+            color: white;
+            background:
+                radial-gradient(circle at top left, #164b83, transparent 35%),
+                radial-gradient(circle at bottom right, #075c78, transparent 35%),
+                linear-gradient(135deg, #061329, #0b1f3d, #071426);
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: auto;
+        }
+
+        .header {
+            text-align: center;
+            margin: 35px 0;
+        }
+
+        .header h1 {
+            font-size: 38px;
+            color: #54eaff;
+            text-shadow: 0 0 18px #00bfff;
+            margin-bottom: 12px;
+        }
+
+        .header p {
+            color: #b8d5ee;
+        }
+
+        .panel, .card {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(91,220,255,0.3);
+            border-radius: 22px;
+            padding: 30px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 20px 45px rgba(0,0,0,0.4);
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            color: #54eaff;
+            margin-bottom: 20px;
+        }
+
+        .input-box {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        input {
+            flex: 1;
+            min-width: 220px;
+            padding: 17px;
+            border-radius: 12px;
+            border: 1px solid #39c8ed;
+            outline: none;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 16px;
+        }
+
+        input::placeholder {
+            color: #a9c4db;
+        }
+
+        button {
+            padding: 16px 25px;
+            border: none;
+            border-radius: 12px;
+            color: #061329;
+            background: linear-gradient(135deg, #65f0ff, #12b9ed);
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(0,195,255,0.35);
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 28px rgba(0,195,255,0.55);
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 22px;
+        }
+
+        .card {
+            transition: 0.3s;
+            overflow-wrap: anywhere;
+        }
+
+        .card:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 20px 40px rgba(0,195,255,0.18);
+        }
+
+        .detail {
+            padding: 13px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+            color: #c8dced;
+        }
+
+        .detail strong {
+            color: white;
+        }
+
+        .valid { color: #5dffae; }
+        .invalid { color: #ff7474; }
+        .warning { color: #ffd76a; }
+
+        .status {
+            display: inline-block;
+            padding: 7px 13px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.12);
+        }
+
+        .message {
+            margin-bottom: 18px;
+            padding: 12px;
+            border-radius: 10px;
+            background: rgba(255,100,100,0.15);
+            color: #ffaaaa;
+        }
+
+        .note {
+            margin-top: 20px;
+            color: #9db9d1;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #62eaff;
+            text-decoration: none;
+        }
+
+        @media(max-width: 600px) {
+            .header h1 { font-size: 27px; }
+            .panel, .card { padding: 20px; }
+            button { width: 100%; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>🛡 Domain Security Checker</h1>
+        <p>Advanced Domain Age & SSL Certificate Analysis</p>
+    </div>
+
+    <div class="panel">
+        <h2>🔍 Analyze Website Domain</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('domain_checker') }}">
+            <div class="input-box">
+                <input
+                    type="text"
+                    name="url"
+                    placeholder="Enter website URL (example.com)"
+                    value="{{ checked_url }}"
+                    required
+                >
+                <button type="submit">CHECK DOMAIN</button>
+            </div>
+        </form>
+
+        <p class="note">
+            Check domain registration information and SSL certificate.
+            Internet connection is required.
+        </p>
+    </div>
+
+    {% if result %}
+    <div class="cards">
+
+        <div class="card">
+            <h2>🌐 Domain Age Details</h2>
+
+            <div class="detail">
+                Domain: <strong>{{ result.domain }}</strong>
+            </div>
+
+            <div class="detail">
+                Status:
+                <strong class="status {% if result.domain_age.status == 'Available' %}valid{% else %}warning{% endif %}">
+                    {{ result.domain_age.status }}
+                </strong>
+            </div>
+
+            <div class="detail">
+                Registered On:
+                <strong>{{ result.domain_age.registered_on }}</strong>
+            </div>
+
+            <div class="detail">
+                Domain Age:
+                <strong>{{ result.domain_age.age }}</strong>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🔐 SSL Certificate Details</h2>
+
+            <div class="detail">
+                SSL Status:
+                <strong class="status
+                    {% if result.ssl.status == 'Valid' %}valid
+                    {% elif result.ssl.status == 'Expired' %}invalid
+                    {% else %}warning{% endif %}">
+                    {{ result.ssl.status }}
+                </strong>
+            </div>
+
+            <div class="detail">
+                Issuer:
+                <strong>{{ result.ssl.issuer }}</strong>
+            </div>
+
+            <div class="detail">
+                Expiry Date:
+                <strong>{{ result.ssl.expiry }}</strong>
+            </div>
+
+            <div class="detail">
+                Days Remaining:
+                <strong>{{ result.ssl.days_remaining }}</strong>
+            </div>
+
+            {% if result.ssl.message %}
+                <p class="note">{{ result.ssl.message }}</p>
+            {% endif %}
+        </div>
+
+    </div>
+    {% endif %}
+
+    <a href="{{ url_for('home') }}" class="back">← Back to Home</a>
+
+    <p class="note">
+        Disclaimer: Domain age and SSL information are security indicators.
+        They do not guarantee that a website is safe or malicious.
+    </p>
+
+</div>
+</body>
+</html>

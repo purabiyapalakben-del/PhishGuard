@@ -1,0 +1,284 @@
+
+{% extends "base.html" %}
+
+{% block title %}PhishGuard | Home{% endblock %}
+
+{% block page_heading %}PhishGuard Security Dashboard{% endblock %}
+
+{% block content %}
+
+<style>
+.hero-main {
+    min-height: 570px;
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    align-items: center;
+    gap: 35px;
+    padding: 55px 35px;
+    border-radius: 20px;
+    background:
+        radial-gradient(circle at 85% 15%, #087da8 0%, transparent 40%),
+        linear-gradient(135deg,#071a35,#075779);
+}
+
+.hero-tag {
+    color: #36e5f5;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 4px;
+    margin-bottom: 20px;
+}
+
+.hero-title {
+    color: white;
+    font-size: clamp(42px,5vw,72px);
+    line-height: 1.12;
+    margin: 0 0 25px;
+}
+
+.hero-title span {
+    color: #36e5f5;
+    text-shadow: 0 0 20px rgba(54,229,245,.4);
+}
+
+.hero-description {
+    color: #d2e8f7;
+    font-size: 18px;
+    line-height: 1.8;
+}
+
+.scanner-box {
+    padding: 30px;
+    border-radius: 22px;
+    background: rgba(255,255,255,.09);
+    border: 1px solid rgba(54,229,245,.55);
+    box-shadow: 0 18px 45px rgba(0,0,0,.35);
+    backdrop-filter: blur(15px);
+}
+
+.scanner-box h2 {
+    color: #36e5f5;
+    text-align: center;
+    margin-top: 0;
+}
+
+.scanner-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.scanner-form input {
+    width: 100%;
+    padding: 17px;
+    border-radius: 12px;
+    border: 1px solid #36e5f5;
+    background: #102b50;
+    color: white;
+    font-size: 15px;
+    outline: none;
+}
+
+.scanner-form input::placeholder {
+    color: #b8d0e5;
+}
+
+.scan-button,
+.tool-button {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    border: 1px solid #36e5f5;
+    border-radius: 12px;
+    color: white;
+    background: linear-gradient(135deg,#087da8,#102b50);
+    font-size: 16px;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.scan-button:hover,
+.tool-button:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(54,229,245,.3);
+}
+
+.scanner-divider {
+    color: #36e5f5;
+    text-align: center;
+    font-weight: bold;
+    margin: 20px 0;
+}
+
+.tool-links {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.login-card {
+    text-align: center;
+    padding: 25px;
+    border: 1px solid #36e5f5;
+    border-radius: 15px;
+    color: white;
+}
+
+.login-card h2 {
+    color: #36e5f5;
+}
+
+.login-card a {
+    color: #36e5f5;
+    font-weight: bold;
+}
+
+.info-card {
+    margin-top: 35px;
+    padding: 30px;
+    text-align: center;
+    border-radius: 17px;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(54,229,245,.25);
+}
+
+.info-card h2 {
+    color: #36e5f5;
+}
+
+.info-card p {
+    color: #c5d9ed;
+    line-height: 1.8;
+}
+
+@media(max-width:950px) {
+    .hero-main {
+        grid-template-columns: 1fr;
+        padding: 35px 20px;
+    }
+}
+
+@media(max-width:600px) {
+    .hero-main {
+        padding: 25px 15px;
+    }
+
+    .scanner-box {
+        padding: 20px;
+    }
+}
+</style>
+
+<section class="hero-main">
+
+    <div class="hero-left">
+
+        <div class="hero-tag">
+            ADVANCED URL SECURITY SCANNER
+        </div>
+
+        <h1 class="hero-title">
+            Protect Yourself From
+            <span>Phishing Attacks</span>
+        </h1>
+
+        <p class="hero-description">
+            Analyze suspicious website URLs and identify
+            potential phishing threats with PhishGuard.
+        </p>
+
+    </div>
+
+    <div class="scanner-box" id="scanner">
+
+        {% if session.get('user_id') %}
+
+            <h2>🛡️ Website Security Scanner</h2>
+
+            <form action="{{ url_for('scan') }}"
+                  method="POST"
+                  class="scanner-form">
+
+                <input
+                    type="text"
+                    name="url"
+                    placeholder="Enter website URL (https://example.com)"
+                    required
+                >
+
+                <button type="submit" class="scan-button">
+                    🔍 Scan Website →
+                </button>
+
+            </form>
+
+            <div class="scanner-divider">OR</div>
+
+            <div class="tool-links">
+
+                <a href="{{ url_for('qr_scanner') }}"
+                   class="tool-button">
+                    📷 Scan QR Code →
+                </a>
+
+                <a href="{{ url_for('bulk_scanner') }}"
+                   class="tool-button">
+                    ⚡ Bulk URL Scanner →
+                </a>
+
+                <a href="{{ url_for('domain_checker') }}"
+                   class="tool-button">
+                    🌐 Domain Checker →
+                </a>
+
+            </div>
+
+        {% else %}
+
+            <div class="login-card">
+
+                <h2>🔐 Login Required</h2>
+
+                <p>
+                    Please login or create an account
+                    to use PhishGuard security tools.
+                </p>
+
+                <a href="{{ url_for('login') }}">Login</a>
+                &nbsp; | &nbsp;
+                <a href="{{ url_for('register') }}">Create Account</a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+<section class="info-card">
+
+    <h2>Why Choose PhishGuard?</h2>
+
+    <p>
+        PhishGuard analyzes URL characteristics to identify
+        suspicious patterns and helps users understand
+        potential website security risks.
+    </p>
+
+    <p>
+        Domain age and SSL certificate information are
+        additional security indicators. They do not guarantee
+        that a website is safe or malicious.
+    </p>
+
+</section>
+
+<footer style="text-align:center; padding:25px; color:#a9c5df;">
+    © 2026 PhishGuard | Phishing Website Detection System
+</footer>
+
+{% endblock %}

@@ -1,0 +1,216 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Security Dashboard | PhishGuard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .dashboard-badge {
+            padding: 10px 18px;
+            border: 1px solid rgba(54,229,245,.4);
+            border-radius: 30px;
+            color: #36e5f5;
+            background: rgba(54,229,245,.08);
+            box-shadow: 0 0 15px rgba(54,229,245,.12);
+        }
+
+        .stat-icon {
+            font-size: 30px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::after {
+            content: "";
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            right: -35px;
+            top: -35px;
+            border-radius: 50%;
+            background: rgba(54,229,245,.08);
+        }
+
+        .dashboard-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin: 25px 0;
+        }
+
+        .dashboard-actions a {
+            text-decoration: none;
+            color: white;
+            background: linear-gradient(135deg,#087eaa,#19c9e5);
+            padding: 13px 22px;
+            border-radius: 9px;
+            font-weight: bold;
+            box-shadow: 0 6px 0 #075477;
+            transition: .3s;
+        }
+
+        .dashboard-actions a:hover {
+            transform: translateY(-4px);
+        }
+
+        .table-container {
+            margin-top: 20px;
+        }
+
+        .history-title {
+            margin-top: 35px;
+        }
+
+        .dashboard-note {
+            color: #a9bdd3;
+            font-size: 13px;
+            margin-top: 18px;
+        }
+
+        .table-container td:first-child {
+            color: #36e5f5;
+            font-weight: bold;
+        }
+
+        .risk-score {
+            font-weight: bold;
+            color: #36e5f5;
+        }
+
+        @media(max-width:700px) {
+            .dashboard-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">🛡 PhishGuard</div>
+
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/about">About</a>
+    </div>
+</nav>
+
+<section class="dashboard">
+
+    <div class="dashboard-header">
+        <div>
+            <h1>Security Dashboard</h1>
+            <p>Website Scan Statistics and History</p>
+        </div>
+
+        <div class="dashboard-badge">
+            🛡 Security Monitoring
+        </div>
+    </div>
+
+    <div class="stats-container">
+
+        <div class="stat-card">
+            <div class="stat-icon">📊</div>
+            <h3>Total Scans</h3>
+            <h2>{{ stats.total }}</h2>
+        </div>
+
+        <div class="stat-card safe-card">
+            <div class="stat-icon">✅</div>
+            <h3>Likely Legitimate</h3>
+            <h2>{{ stats.legitimate }}</h2>
+        </div>
+
+        <div class="stat-card danger-card">
+            <div class="stat-icon">⚠️</div>
+            <h3>Potential Phishing</h3>
+            <h2>{{ stats.phishing }}</h2>
+        </div>
+
+    </div>
+
+    <div class="dashboard-actions">
+        <a href="/">＋ Scan New Website</a>
+    </div>
+
+    <h2 class="history-title">🕒 Recent Scan History</h2>
+
+    <div class="table-container">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Website URL</th>
+                    <th>Result</th>
+                    <th>Risk Score</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in history %}
+                <tr>
+                    <td>{{ item.id }}</td>
+                    <td>{{ item.url }}</td>
+                    <td>{{ item.result }}</td>
+                    <td>
+                        <span class="risk-score">
+                            {{ item.score }}/100
+                        </span>
+                    </td>
+                    <td>{{ item.scan_time }}</td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="5">
+                        No scan history available.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+    <p class="dashboard-note">
+        Note: Scan results are based on rule-based analysis
+        and a demonstration Machine Learning model.
+        They do not guarantee website safety.
+    </p>
+
+    <div style="margin-top:30px;">
+        <a href="/" class="back-btn">← Back to Scanner</a>
+    </div>
+
+</section>
+
+<footer>
+    <p>© 2026 PhishGuard | Website Security Scanner</p>
+</footer>
+
+</body>
+</html>
